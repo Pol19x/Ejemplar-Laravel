@@ -11,13 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('notes', function (Blueprint $table) {
-            $table->id();
-            $table->string('title');
-            $table->text('description')->nullable();
-            $table->boolean('done')->default(false);
-            $table->date('deadline')->nullable();
-            $table->timestamps();
+        Schema::table('notes', function (Blueprint $table) {
+            $table->text('description')->nullable()->change();
         });
     }
 
@@ -27,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('notes', function (Blueprint $table) {
-            $table->dropColumn('author');
+            $table->text('description')->nullable(false)->change();
         });
     }
 };
