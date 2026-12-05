@@ -21,11 +21,38 @@ cd Ejemplar-Laravel
 docker compose up --build -d
 docker compose exec php bash -c "composer install"
 docker compose exec php bash -c "cp .env.example .env && php artisan key:generate"
-docker compose exec php bash -c "touch database/database.sqlite && php artisan migrate"
+```
+
+3. En `src/.env`, configura la conexión a MySQL (el servicio Docker se llama `mysql`):
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=mysql
+DB_PORT=3306
+DB_DATABASE=test
+DB_USERNAME=alumno
+DB_PASSWORD=alumno
+```
+
+4. Ejecuta las migraciones y prepara los permisos:
+
+```bash
+docker compose exec php php artisan config:clear
+docker compose exec php php artisan migrate
 docker compose exec php bash -c "chmod -R a+rwX storage bootstrap/cache database"
 ```
 
-3. Abre http://localhost:8080
+5. Abre http://localhost:8080
+
+## Importar usuarios de prueba
+
+Con los contenedores activos y las migraciones ejecutadas, importa desde la raíz del proyecto en WSL:
+
+```bash
+docker compose exec -T mysql mysql --default-character-set=utf8mb4 -u alumno -palumno test < docker/scripts/users.sql
+```
+
+El fichero contiene contraseñas de ejemplo, no hashes válidos para iniciar sesión. Reemplázalas por hashes generados por Laravel si necesitas autenticar esos usuarios.
 
 ## Parar el entorno
 ```bash
